@@ -32,6 +32,11 @@ affiliations:
   - name: Complexity Science Hub Vienna, 1080 Vienna, Austria
     index: 2
 date: 24 September 2026
+reviewers:
+  - github: EwoutH
+    given-names: Ewout
+    surname: ter Hoeven
+    orcid: 0009-0002-0805-3425
 bibliography: paper.bib
 ---
 
