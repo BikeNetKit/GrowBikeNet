@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
 from shapely.geometry import LineString, MultiLineString, Point
+from pathlib import Path
 
 from growbikenet import constants, settings
 from growbikenet.utils import (
@@ -16,6 +17,10 @@ from growbikenet.utils import (
     _remove_edge_overlaps,
     create_gdf_with_geoms,
     filter_points_distant_from_osm_nodes,
+    _get_existing_network_seed_points,
+    filter_network_by_component_length,
+    update_with_existing_bike_network,
+    _update_seed_points_with_existing_bike_network
 )
 
 settings.export_path = {
@@ -149,7 +154,6 @@ def test__remove_edge_overlaps(ordered_edges, ordered_edges_without_overlaps):
     )
 
 
-# create_gdf_with_geoms
 @pytest.fixture
 def routed_triangulation():
     df = pd.DataFrame(
@@ -287,3 +291,216 @@ def test_create_gdf_with_geoms_case_success_turin(turin_routed_triangulation, tu
         ),
         turin_routed_triangulation_with_geoms
     )
+
+@pytest.fixture
+def oelde_nodes():
+    oelde_nodes = gpd.read_file('./tests/test_data/oelde_nodes_exnw.gpkg')
+    oelde_nodes.index = oelde_nodes['osmid']
+    oelde_nodes = oelde_nodes[['y','x','street_count','highway','ref','geometry','osmid']]
+    return oelde_nodes
+
+@pytest.fixture
+def oelde_exnw_seedpoints():
+    oelde_exnw_seedpoints = gpd.read_file('./tests/test_data/oelde_exnw_seedpoints.gpkg')
+    oelde_exnw_seedpoints.index = oelde_exnw_seedpoints['osmid']
+    oelde_exnw_seedpoints = oelde_exnw_seedpoints[['y', 'x', 'street_count', 'highway', 'ref', 'geometry', 'osmid']]
+    return oelde_exnw_seedpoints
+
+def test__get_existing_network_seed_points(oelde_nodes, oelde_exnw_seedpoints):
+    assert_frame_equal(_get_existing_network_seed_points(oelde_nodes, existing_network_spacing=835), oelde_exnw_seedpoints)
+
+def add_component(graph, nodes, edge_lengths):
+    for node in nodes:
+        graph.add_node(
+            node,
+            x=float(node),
+            y=0.0,
+            timestamp=None,
+            street_count=1,
+            osmid=node,
+            geometry=Point(float(node), 0),
+        )
+
+    for i, length in enumerate(edge_lengths):
+        u, v = nodes[i], nodes[i + 1]
+        graph.add_edge(
+            u,
+            v,
+            length=length,
+            highway="residential",
+            osmid=i,
+            oneway=False,
+            geometry=LineString([
+                (float(u), 0),
+                (float(v), 0),
+            ]),
+        )
+
+
+@pytest.fixture
+def graph_with_components():
+    graph = nx.MultiGraph()
+    graph.graph["crs"] = "EPSG:32632"
+
+    add_component(graph, [1, 2, 3], [75, 75])
+    add_component(graph, [4, 5], [100])
+    add_component(graph, [6, 7], [50])
+
+    graph.add_node(
+        8,
+        x=8.0,
+        y=0.0,
+        timestamp=None,
+        street_count=0,
+        osmid=8,
+        geometry=Point(8, 0),
+    )
+
+    return graph
+
+
+def test_filter_network_by_component_length(graph_with_components):
+
+    nodes, edges, filtered_graph = (filter_network_by_component_length(graph_with_components))
+
+    # Components with lengths 150 and 100 should remain
+    assert set(filtered_graph.nodes) == {1, 2, 3, 4, 5}
+
+    # The short component and isolated node should be removed
+    assert 6 not in filtered_graph
+    assert 7 not in filtered_graph
+    assert 8 not in filtered_graph
+
+    # Check the number of retained edges
+    assert filtered_graph.number_of_edges() == 3
+
+    # Check returned GeoDataFrames
+    assert isinstance(nodes, gpd.GeoDataFrame)
+    assert isinstance(edges, gpd.GeoDataFrame)
+
+    assert set(nodes.index) == {1, 2, 3, 4, 5}
+    assert len(edges) == 3
+
+
+def create_graph(nodes, edges):
+    graph = nx.MultiGraph()
+    graph.graph["crs"] = "EPSG:4326"
+    graph.graph["simplified"] = True
+
+    for node in nodes:
+        graph.add_node(node, x=float(node), y=0.0, timestamp=None, street_count=1)
+
+    for u, v, length in edges:
+        graph.add_edge(u,v, length=length, highway="residential", osmid=[u, v], oneway=False, geometry=LineString([(float(u), 0), (float(v), 0)]))
+
+    return graph
+
+
+@pytest.fixture
+def street_network():
+    return create_graph(nodes=[1, 2, 3, 20, 21], edges=[(1, 2, 200), (2, 3, 200), (20, 21, 200)])
+
+
+@pytest.fixture
+def bike_network():
+    return create_graph(nodes=[2, 4, 5, 10, 11, 30, 31], edges=[(2, 4, 100), (4, 5, 100), (10, 11, 150), (30, 31, 20)])
+
+
+def test_update_with_existing_bike_network(street_network, bike_network):
+    test_data_dir = Path(__file__).parent / "test_data"
+    test_data_dir.mkdir(exist_ok=True)
+
+    # Save the bike network
+    bike_network_file = test_data_dir / "bike_network_test.gpkg"
+
+    ox.io.save_graph_geopackage(bike_network, filepath=bike_network_file,directed=False)
+    # set import path to test data
+    settings.import_path = str(test_data_dir) + "/"
+
+    (nodes,
+     edges,
+     updated_graph,
+     nodes_exnw,
+     edges_exnw,
+     g_undir_exnw,
+     nodes_exnw_filtered
+    ) = update_with_existing_bike_network(
+        city_query="Test",
+        g_undir=street_network,
+        import_files={
+            'bike_network': 'bike_network_test.gpkg'
+        },
+    )
+
+    # Check that the imported graph contains all original components
+    assert set(g_undir_exnw.nodes) == {
+        2, 4, 5, 10, 11, 30, 31
+    }
+
+    # Check that the street and bike networks were merged. Only the largest connected component should remain
+    assert set(updated_graph.nodes) == {
+        1, 2, 3, 4, 5
+    }
+
+    assert updated_graph.number_of_edges() == 4
+
+    # Check that disconnected bike infrastructure was removed
+    assert set(nodes_exnw["osmid"]) == {2, 4, 5}
+
+    assert set(edges_exnw.index.get_level_values("u")) == {2, 4}
+
+    assert set(edges_exnw.index.get_level_values("v")) == {4, 5}
+
+    # Check the returned street network GeoDataFrames
+    assert isinstance(nodes, gpd.GeoDataFrame)
+    assert isinstance(edges, gpd.GeoDataFrame)
+
+    assert len(nodes) == 5
+    assert len(edges) == 4
+
+    assert nodes.geometry.notna().all()
+    assert edges.geometry.notna().all()
+
+    # Check that the original imported bike network still contains its disconnected components
+    assert 10 in g_undir_exnw
+    assert 11 in g_undir_exnw
+    assert 30 in g_undir_exnw
+    assert 31 in g_undir_exnw
+
+
+def create_seed_points():
+    gdf = gpd.GeoDataFrame({"osmid": [101, 102, 103], "geometry": [Point(10, 0), Point(300, 0), Point(450, 0)]},crs="EPSG:32632").set_index("osmid", drop=False)
+    return gdf
+
+
+def create_existing_network_nodes():
+    gdf = gpd.GeoDataFrame({"geometry": [Point(0, 0), Point(150, 0)],"osmid": [1, 2]},crs="EPSG:32632").set_index("osmid", drop=False)
+    return gdf
+
+
+def test__update_seed_points_with_existing_bike_network():
+    seed_points_snapped = create_seed_points()
+    nodes_exnw = create_existing_network_nodes()
+
+    result = _update_seed_points_with_existing_bike_network(
+        seed_points_snapped,
+        nodes_exnw,
+        existing_network_spacing=100
+    )
+
+    assert isinstance(result, gpd.GeoDataFrame)
+    assert result.crs == seed_points_snapped.crs
+    assert "osmid" in result.columns
+    assert result.index.name == "osmid"
+    assert result.index.tolist() == result["osmid"].tolist()
+    assert result.geometry.notna().all()
+
+    # The existing-network seed points should be included
+    assert {1, 2}.issubset(set(result["osmid"]))
+
+    # The original seed point at (10, 0) should be removed because it is too close to the existing-network point at (0, 0)
+    assert 101 not in result["osmid"].values
+
+    # The more distant original seed points should remain
+    assert 102 in result["osmid"].values
+    assert 103 in result["osmid"].values
