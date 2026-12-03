@@ -58,6 +58,8 @@ The field of computational bicycle network design is still small, but has grown 
 
 When it comes to the openness of data and algorithms, unfortunately many existing projects are closed source and thus not reproducible nor extendable by the community. Notable exceptions are, for example, @lovelacePropensityCycleTool2017a, or our own efforts like @lonardi_cohesive_2025, @vybornovaBikeNodePlannerDatadrivenDecision2025, or @sebastiao_trade-off_2026. Another problem is the one-off nature of raw, unmaintained research algorithms which makes their further development difficult even when they are open-source, including the original predecessor algorithm to GrowBikeNet [@szell_growing_2022]. To this suboptimal state of the field GrowBikeNet aspires to be a counterpoint: Packaged via pypi and conda, and using the AGPL license which forces openness and reproducibility.
 
+GrowBikeNet is part of the BikeNetKit family of bicycle network toolkits and utilities. GrowBikeNet's typical use case is underdeveloped cities (in terms of bicycle network development), while the use case of its sister packages LinkBikeNet, FixBikeNet is more developed cities, the use case of SortBikeNet is bicycle network plans.
+
 ![Example results of GrowBikeNet. Left: Growing a full bicycle network (green) for Athens, Greece, with default settings, incorporating existing bicycle infrastructure (purple). Seed points (black) are snapped to both substantial elements of the existing bicycle network and to a grid. The interactive version of this map is available at \url{https://bikenetkit.org/growbikenet/athens_gr}. Right: The first 40km of a growing bicycle network (green) for Turin, Italy, reprioritized by traffic crash data (red) to first develop through crash hotspots. The existing bicycle network is ignored and seed points are not shown for illustration purposes, the street network is shown in grey. Map data from OpenStreetMap. Top: BikeNetKit logo with GrowBikeNet wordmark.\label{fig:results}](fig1.png)
 
 # Software design
@@ -91,6 +93,8 @@ Because GrowBikeNet's primary audience is planners, it is currently implemented 
 ## Embedding in BikeNetKit
 
 GrowBikeNet is part of the BikeNetKit family of bicycle network toolkits and utilities. GrowBikeNet's typical use case is underdeveloped cities (in terms of bicycle network development), making it well usable for most cities on the planet. Other BikeNetKit tools, like superblockify [@buth_superblockify_2024], have complementary use cases. Shared functions between different BikeNetKit tools, including GrowBikeNet, are in the process of being consolidated into the shared core and utility package BikeNetLib. That package's primary audience is researchers, in contrast to GrowBikeNet.
+
+The reason why GrowBikeNet and its sister BikeNetKit packages are developed as single packages is to follow a one-package-one-use-case principle. This metapackage design is inspired by PySAL [@rey2022pysal] as it allows independent development and releases of individual packages while sharing a core library (BikeNetLib).
 
 ## Visualization
 GrowBikeNet allows to plot each step in the simulated network growth using matplotlib. GrowBikeNet also provides a script to use all plots as frames for generating a video via openCV. Visual aspects like colors, line widths, etc., are configurable. Example results are shown in Fig. \ref{fig:results}. Precomputed results of GrowBikeNet for over 400 European cities can be interactively explored at \url{https://bikenetkit.org/growbikenet}.
