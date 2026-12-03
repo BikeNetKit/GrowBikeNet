@@ -88,7 +88,7 @@ GrowBikeNet's software design is based on three core principles: (1) to provide 
 
 Performance of network algorithms, for example NetworkX's Python implementation of shortest paths, is generally not an issue, as the number of shortest paths to calculate is limited. One performance bottleneck is data download via OSMnx and its underlying Overpass API for the initial data download. This bottleneck is mitigated by OSMnx using JSON caching for subsequent data uses and by GrowBikeNet's option to import local data sets. The step of removing overlapping edges at the end of GrowBikeNet's procedure is computationally complex, therefore it utilizes shapely's highly optimized GEOS library written in C++. For an off-the-shelf laptop, one GrowBikeNet run for a city with a population up to 2 Mio. takes in the order of seconds to few minutes, excluding data download time.
 
-Because GrowBikeNet's primary audience is planners, it is currently implemented as one public function `growbikenet()` with modifiable parameters, settings, and constants, but not as a composable API.
+Because GrowBikeNet's primary audience is planners, it is currently implemented as one public function `growbikenet()` with modifiable parameters, settings, and constants, but not as a composable API. We are open to implement composable steps or module-level settings in the future if a growing need arises for that by researchers, which would give it the composability of scientific Python tooling.
 
 ## Embedding in BikeNetKit
 
