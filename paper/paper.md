@@ -97,7 +97,7 @@ GrowBikeNet is part of the BikeNetKit family of bicycle network toolkits and uti
 The reason why GrowBikeNet and its sister BikeNetKit packages are developed as single packages is to follow a one-package-one-use-case principle. This metapackage design is inspired by PySAL [@rey2022pysal] as it allows independent development and releases of individual packages while sharing a core library (BikeNetLib).
 
 ## Visualization
-GrowBikeNet allows to plot each step in the simulated network growth using matplotlib. GrowBikeNet also provides a script to use all plots as frames for generating a video via openCV. Visual aspects like colors, line widths, etc., are configurable. Example results are shown in Fig. \ref{fig:results}. Precomputed results of GrowBikeNet for over 400 European cities can be interactively explored at \url{https://bikenetkit.org/growbikenet}.
+GrowBikeNet allows to plot each step in the simulated network growth using matplotlib. Visual aspects like colors, line widths, etc., are configurable. Example results are shown in Fig. \ref{fig:results}. Precomputed results of GrowBikeNet for over 400 European cities can be interactively explored at \url{https://bikenetkit.org/growbikenet}.
 
 ## License and philosophy
 
