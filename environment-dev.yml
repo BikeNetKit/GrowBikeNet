@@ -1,4 +1,4 @@
-name: gbnenvdev
+name: gbnenvdev # Environment for developing GrowBikeNet
 channels:
   - conda-forge
 dependencies:
