@@ -37,6 +37,14 @@ reviewers:
     given-names: Ewout
     surname: ter Hoeven
     orcid: 0009-0002-0805-3425
+  - github: maximelucas
+    given-names: Maxime
+    surname: Lucas
+    orcid: 0000-0001-8087-2981
+  - github: tlarock
+    given-names: Timothy
+    surname: LaRock
+    orcid: 0000-0003-0801-3917
 bibliography: paper.bib
 ---
 
