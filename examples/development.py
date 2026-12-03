@@ -7,11 +7,11 @@ gbn.settings.import_path = "/Users/mszell/Tresorit/bikenetkitshare/"
 edges_ordered = gbn.growbikenet(
             "Vienna",
             existing_network_spacing='auto',
-            import_files={
-                'growable_network':"growable_networks/vienna_at.gpkg",
-                'bike_network':"bike_networks/vienna_at.gpkg",
-            },
-            export_plots=True,
+            # import_files={
+            #     'growable_network':"growable_networks/vienna_at.gpkg",
+            #     'bike_network':"bike_networks/vienna_at.gpkg",
+            # },
+            export_plots=False,
         )
 
 
