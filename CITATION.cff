@@ -9,9 +9,11 @@ authors:
 - family-names: "Vybornova"
   given-names: "Anastassia"
   orcid: "https://orcid.org/0000-0001-6915-2561"
+- family-names: "Pessoa"
+  given-names: "Mariana"
 title: "GrowBikeNet"
-version: 0.17.0
-date-released: 2026-10-27
+version: 0.17.1
+date-released: 2026-12-07
 url: "https://github.com/BikeNetKit/GrowBikeNet"
 preferred-citation:
   type: article

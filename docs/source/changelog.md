@@ -1,6 +1,18 @@
 # Changelog
 
 
+## Version 0.17.1 JOSS (2026-12-07)
+
+- 🐛 Fixed using point data snap distance for point data ([@EwoutH](https://github.com/BikeNetKit/GrowBikeNet/pull/375))
+- 🐛 Fixed setting restore after fail ([@EwoutH](https://github.com/BikeNetKit/GrowBikeNet/pull/376))
+- 📝 Added JOSS paper draft
+- 📝 Added Usage docs 8 on Postprocessing (idea by [@maximelucas](https://github.com/maximelucas))
+- 📝 Improved docs (ideas by [@maximelucas](https://github.com/maximelucas) and [@tlarock](https://github.com/tlarock))
+- ✅ Added tests, increasing coverage to 88% ([@Manuel-Knepper](https://github.com/BikeNetKit/GrowBikeNet/pull/388))
+- ✅ Added overpass and online mwe tests
+- 🔥 Outsourced several functions to BikeNetLib
+
+
 ## Version 0.17.0 (2026-10-27)
 
 - ✨ Added `_overpass` module, now using BikeNetKit's overpass server
