@@ -4,11 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "growbikenet"
-version = "0.17.0"
+version = "0.17.1"
 authors = [
     { name = "Michael Szell", email = "michael@szell.net"},
     { name = "Manuel Knepper"},
     { name = "Anastassia Vybornova"},
+    { name = "Mariana Pessoa"},
 ]
 maintainers = [
     { name = "Michael Szell", email = "michael@szell.net"},
