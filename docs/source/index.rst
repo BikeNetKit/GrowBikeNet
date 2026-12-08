@@ -12,16 +12,12 @@ The Python package ``growbikenet`` grows an urban bicycle network from scratch o
 
 GrowBikeNet is a decision support tool for urban planners inspired by the Dutch CROW Design manual for bicycle traffic. It is also useful for proactive citizens to create a compelling vision for urban cycling in their city, and it aims to foster research on bicycle networks. 
 
-GrowBikeNet is fully customizable and data-driven allowing to explore different scenarios - for example, you can import and make use of your own custom data sets like points of interest or traffic flows, or limit network development to specific streets to adapt the software to your local needs.
+GrowBikeNet is customizable and data-driven allowing to explore different scenarios - for example, you can import and make use of your own custom data sets like points of interest or traffic flows, or limit network development to specific streets to adapt the software to your local needs.
 
 When to use
 -----------
 
-GrowBikeNet works well for most cities on the planet. It can grow a bicycle network from scratch which makes most sense for cities that have only negligible bicycle infrastructure. It can also extend an existing bicycle network, which works best if it is not too developed already.
-
-Recommended example cities to grow from scratch: Athens, Kyiv, Naples
-
-Recommended example cities to extend the existing net: Berlin, Prague, Rome
+GrowBikeNet works well for most cities on the planet. It can grow a bicycle network from scratch which makes most sense for cities that have only negligible bicycle infrastructure, like Athens, Kyiv, Naples. It can also extend an existing bicycle network, which works best if it is not too developed already, like Berlin, Prague, Rome.
 
 For alternative approaches, or for cities with more developed bicycle networks, consider using `LinkBikeNet <https://github.com/BikeNetKit/LinkBikeNet>`__ or `FixBikeNet <https://github.com/BikeNetKit/FixBikeNet>`__.
 
@@ -44,9 +40,9 @@ paper <https://github.com/pietrofolco/Data-driven_bicycle_network_planning_for_d
 How to cite
 -----------
 
-If you use GrowBikeNet in your research, please cite `the paper <https://doi.org/10.1038/s41598-022-10783-y>`__:
+When using GrowBikeNet, cite `the paper <https://doi.org/10.21105/joss.11446>`__:
 
-    M. Szell, S. Mimar, T. Perlman, G. Ghoshal, R. Sinatra. Growing urban bicycle networks. Scientific Reports 12, 6765 (2022). https://doi.org/10.1038/s41598-022-10783-y
+    M. Szell, M. Knepper, A. Vybornova, M. Pessoa. GrowBikeNet: A Python package to grow urban bicycle networks. Journal of Open Source Software 11(128), 11446 (2026). https://doi.org/10.21105/joss.11446
 
 Contributing
 ------------
